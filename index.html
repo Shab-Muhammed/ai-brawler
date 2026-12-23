@@ -1770,10 +1770,14 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
         const full = games.filter(g => g.match), total = key => full.reduce((n, g) => n + g.match[key], 0);
         const ratio = (k, d) => (k / Math.max(d, 1)).toFixed(2);
         const short = n => n >= 1000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1) + 'k' : Math.round(n);
-        if (full.length) stats.push(['K/D', ratio(total('k'), total('d'))],
-            ['Kills per battle', (total('k') / full.length).toFixed(1)], ['Deaths per battle', (total('d') / full.length).toFixed(1)],
-            ['Damage per battle', short(total('dmg') / full.length)], ['Healing per battle', short(total('heal') / full.length)],
-            ['Top damage', `${full.filter(g => g.match.top).length} of ${full.length}`]);
+        const any = v => full.length ? v() : '–';
+        stats.push(['Total kills', any(() => total('k'))], ['Total deaths', any(() => total('d'))],
+            ['K/D', any(() => ratio(total('k'), total('d')))],
+            ['Kills per battle', any(() => (total('k') / full.length).toFixed(1))],
+            ['Deaths per battle', any(() => (total('d') / full.length).toFixed(1))],
+            ['Damage per battle', any(() => short(total('dmg') / full.length))],
+            ['Healing per battle', any(() => short(total('heal') / full.length))],
+            ['Top damage', any(() => `${full.filter(g => g.match.top).length} of ${full.length}`)]);
         const by = {};
         games.forEach(g => {
             const row = by[g.name] ||= { id: g.id, n: 0, w: 0, l: 0, t: 0, s: 0, maps: {}, k: 0, d: 0, m: 0 };
