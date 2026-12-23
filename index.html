@@ -212,6 +212,9 @@ header p{display:none}
 .chip .ava{margin:0;width:28px;height:28px;border-radius:50%}
 .letter{display:inline-grid;place-items:center;background:var(--line);font-weight:700}
 #insights li{align-items:center}
+/* stat tiles: label and number never break across lines */
+#profile-overview .grid>div>span{white-space:nowrap}
+#stat-sd{font-size:clamp(1rem,4.5vw,1.25rem)!important}
 </style>
 </head>
 <body class="noprofile min-h-screen flex flex-col antialiased selection:bg-brawl-yellow selection:text-black">
