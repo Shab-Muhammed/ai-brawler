@@ -1533,7 +1533,14 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
 #detail img.map{display:block;width:100%;max-height:65vh;object-fit:contain}
 #detail .close{float:right;color:var(--link)}
 .hasmap,.ava,.bimg,.simg,.kit img,.chip:has(.ava){cursor:pointer}
-.hasmap{text-decoration:underline dotted;text-underline-offset:3px}
+.hasmap b,.hasmap small{display:block}
+#insights li>span.hasmap{color:var(--text)!important;font-weight:600;transition:opacity .2s}
+.hasmap small{color:var(--mute);font-size:.85rem;font-weight:400}
+.hasmap{position:relative;padding-right:20px}
+.hasmap::after{content:"›";position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--mute);font-size:1.3rem;font-weight:400}
+.hasmap:hover{opacity:.65}
+.role{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--fill);color:var(--text);margin-right:12px;vertical-align:middle}
+.role svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script>
 (() => {
@@ -1556,6 +1563,29 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
         return [...out].sort((a, b) => b[0].length - a[0].length);
     }
     const mapIn = node => maps().find(([name]) => node.textContent.includes(name));
+
+    // the game data has no gear text, so it is kept here (checked December 2026)
+    const GEARS = {
+        'DAMAGE': 'Deals 15% more damage while below half health.',
+        'HEALTH': 'Recovers health 50% faster while standing still.',
+        'SHIELD': 'Adds a 900 health shield that comes back after a while at full health.',
+        'SPEED': 'Moves 15% faster in bushes.',
+        'VISION': 'Enemies you damage stay visible in bushes for 2 seconds.',
+        'GADGET COOLDOWN': 'Gadget cooldown is 15% shorter.',
+        'GADGET CHARGE': 'Gadget cooldown is 15% shorter.',
+        'PET POWER': 'Pets deal 25% more damage or healing.',
+        'RELOAD SPEED': 'Reloads 15% faster.',
+        'SUPER CHARGE': 'Super charges 10% faster.'
+    };
+
+    const NEWER = {
+        'THUNDER FROGS': {
+            rarity: { name: 'Legendary' }, class: { name: 'Artillery' },
+            description: 'Three frogs, Zap, Zee and Volt, that play as one brawler. Their attack forms an electric triangle, and their Super merges them into a giant frog that jumps three times.',
+            gadgets: [{ name: 'Double Jumpers' }, { name: 'Soothing Shock' }],
+            starPowers: [{ name: 'Leech Landing' }, { name: 'Swamp Stomps' }]
+        }
+    };
 
     // what is under the pointer?
     function find(t) {
@@ -1586,18 +1616,18 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
             const entry = [...(info.gadgets || []), ...(info.starPowers || [])].find(a => a.id === Number(d.id));
             const kind = { gadgets: 'Gadget', 'star-powers': 'Star Power', gears: 'Gear' }[d.kit];
             box.append(el('h4', d.name), el('small', `${kind} · ${d.has ? 'unlocked' : 'not unlocked'}`),
-                el('p', entry?.description || 'No description available.'));
+                el('p', entry?.description || (d.kit === 'gears' && GEARS[d.name.toUpperCase()]) || 'No description available.'));
         } else {
-            const info = CATALOG[hit.id] || {};
             const mine = appState.currentProfile?.brawlers.find(b => b.id === hit.id);
-            const name = mine?.name || knownBrawlers().find(b => b.id === hit.id)?.name || info.name || 'Brawler';
+            const name = mine?.name || knownBrawlers().find(b => b.id === hit.id)?.name || CATALOG[hit.id]?.name || 'Brawler';
+            const info = CATALOG[hit.id] || NEWER[name.toUpperCase()] || {};
             box.append(el('h4', name), el('small', [info.rarity?.name, info.class?.name].filter(n => n && n !== 'Unknown').join(' · ')));
             box.append(el('p', mine ? `Power ${mine.power} · Rank ${mine.rank} · ${mine.trophies} trophies (peak ${mine.highestTrophies})` : 'You have not unlocked this brawler.'));
             box.append(el('p', info.description || 'No details available yet.'));
             if (full) [['Gadgets', info.gadgets], ['Star Powers', info.starPowers]].forEach(([title, list]) => {
                 if (!list?.length) return;
                 box.append(el('h5', title));
-                list.forEach(a => box.append(el('p', `${a.name}: ${a.description || 'No description.'}`)));
+                list.forEach(a => box.append(el('p', a.description ? `${a.name}: ${a.description}` : a.name)));
             });
         }
         return box;
@@ -1642,8 +1672,28 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
     });
 
     // underline map names so people know they can be opened
+    const ROLE_ICONS = {
+        'Damage Dealer': '<path d="M13 3 5 14h6l-1 7 9-12h-6z"/>',
+        'Tank': '<path d="M12 3 4 6v6c0 5 3.5 7.5 8 9 4.500-1.500 8-4 8-9V6z"/>',
+        'Marksman': '<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
+        'Artillery': '<path d="M3 19C6 6 14 4 18 13"/><circle cx="19" cy="18" r="3"/>',
+        'Controller': '<circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="3"/>',
+        'Assassin': '<path d="M20 4 9 15M20 4h-4L7 13M20 4v4l-9 9M5 13l6 6M7 17l-4 4"/>',
+        'Support': '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'
+    };
     new MutationObserver(() => document.querySelectorAll('#insights li>span').forEach(s => {
-        if (mapIn(s)) s.classList.add('hasmap');
+        if (ROLE_ICONS[s.textContent] && !s.querySelector('.role')) {
+            const icon = el('span', '', 'role');
+            icon.setAttribute('aria-hidden', 'true');
+            icon.innerHTML = `<svg viewBox="0 0 24 24">${ROLE_ICONS[s.textContent]}</svg>`;
+            s.prepend(icon);
+        }
+        const map = !s.classList.contains('hasmap') && mapIn(s);
+        if (!map) return;
+        s.classList.add('hasmap');
+        if (s.children.length) return;
+        const name = map[0], mode = s.textContent.replace(`(${name})`, '').replace(` on ${name}`, '').replace(name, '').trim();
+        s.replaceChildren(el('b', name), ...(mode ? [el('small', mode)] : []));
     })).observe(document.getElementById('insights'), { childList: true, subtree: true });
 })();
 </script>
