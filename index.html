@@ -1709,6 +1709,9 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
 #tracker li small{display:block;color:var(--mute)}
 #tracker li>b{text-align:right;white-space:nowrap}
 #tracker .link{color:var(--link);margin-top:16px}
+#tracker .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}
+#tracker .tiles>div{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--fill);border-radius:12px;padding:14px 8px}
+#tracker .tiles small{color:var(--mute)}
 </style>
 <script>
 (() => {
@@ -1752,7 +1755,7 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
             box.innerHTML = `<p>${esc(error || 'Loading tracking data…')}</p>`;
             return;
         }
-        const note = 'Battles are checked every 10 minutes, even when this page is closed. Anyone who searches this tag can see the history. Only the device that started tracking can stop or delete it. The game does not share kills, so they cannot be counted.';
+        const note = 'Battles are checked every 10 minutes, even when this page is closed. Anyone who searches this tag can see the history. Only the device that started tracking can stop or delete it. Kills and damage appear for battles where the game provides them.';
         if (!entry) {
             box.innerHTML = `<h3>Track ${esc(p.name)}</h3><p>${note}</p><button type="button" class="brawl-btn" data-act="start">Start tracking</button>`;
             return;
@@ -1764,9 +1767,19 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
         const stats = [['Battles', games.length], ['Wins', wins], ['Losses', losses], ['Draws', count('draw')],
             ['Win rate', wins + losses ? Math.round(100 * wins / (wins + losses)) + '%' : '–'],
             ['Star player', games.filter(g => g.star).length], ['Trophy change', signed(net)]];
+        const full = games.filter(g => g.match), total = key => full.reduce((n, g) => n + g.match[key], 0);
+        const ratio = (k, d) => (k / Math.max(d, 1)).toFixed(2);
+        const short = n => n >= 1000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1) + 'k' : Math.round(n);
+        if (full.length) stats.push(['K/D', ratio(total('k'), total('d'))],
+            ['Kills per battle', (total('k') / full.length).toFixed(1)], ['Deaths per battle', (total('d') / full.length).toFixed(1)],
+            ['Damage per battle', short(total('dmg') / full.length)], ['Healing per battle', short(total('heal') / full.length)],
+            ['Top damage', `${full.filter(g => g.match.top).length} of ${full.length}`]);
         const by = {};
         games.forEach(g => {
-            const row = by[g.name] ||= { id: g.id, n: 0, w: 0, l: 0, t: 0 };
+            const row = by[g.name] ||= { id: g.id, n: 0, w: 0, l: 0, t: 0, s: 0, maps: {}, k: 0, d: 0, m: 0 };
+            if (g.match) { row.k += g.match.k; row.d += g.match.d; row.m++; }
+            if (g.star) row.s++;
+            if (g.result === 'victory' && g.map) row.maps[g.map] = (row.maps[g.map] || 0) + 1;
             row.n++; row.t += g.change;
             if (g.result === 'victory') row.w++;
             if (g.result === 'defeat') row.l++;
@@ -1779,9 +1792,9 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
             <p>Since ${new Date(entry.since).toLocaleDateString()}. Last checked ${new Date(entry.checked).toLocaleTimeString()}.</p>
             ${!entry.on ? '<button type="button" class="brawl-btn" data-act="start">Resume tracking</button>' : ownKey(p.tag) ? '<button type="button" class="brawl-btn" data-act="stop">Stop tracking</button>' : ''}
             <div class="stats">${stats.map(([k, v]) => `<div><b>${v}</b><small>${k}</small></div>`).join('')}</div>
-            ${games.length ? `<h4>By brawler</h4><ul>${Object.entries(by).sort((a, b) => b[1].n - a[1].n).map(([name, r]) =>
-                `<li>${face({ id: r.id })}${esc(name)}<small>${r.n} battles, ${r.w} wins, ${r.l} losses</small></span></span><b>${signed(r.t)}</b></li>`).join('')}</ul>
-            <h4>Latest battles</h4><ul>${keys.slice(0, 30).map(k => { const g = entry.games[k]; return `<li>${face(g)}${esc(g.name)}<small>${esc(pretty(g.mode))} · ${esc(g.map)} · ${when(k)}</small></span></span><b>${outcome(g)}${g.star ? ' ★' : ''}<small>${signed(g.change)}</small></b></li>`; }).join('')}</ul>`
+            ${games.length ? `<h4>By brawler</h4><div class="tiles">${Object.entries(by).sort((a, b) => b[1].n - a[1].n).map(([name, r]) =>
+                `<div>${brawlerImg({ id: r.id }, 'bimg')}<strong>${esc(name)}</strong><small>${r.n} battle${r.n === 1 ? '' : 's'}</small><small>${r.w} won, ${r.l} lost</small><small>${r.w + r.l ? Math.round(100 * r.w / (r.w + r.l)) + '% win rate' : 'No win rate yet'}</small><small>★ ${r.s} star player</small>${r.m ? `<small>K/D ${ratio(r.k, r.d)}</small><small>${(r.k / r.m).toFixed(1)} kills a battle</small>` : ''}${Object.keys(r.maps).length ? `<small>Best map: ${esc(Object.entries(r.maps).sort((a, b) => b[1] - a[1])[0][0])}</small>` : ''}<b>${signed(r.t)} 🏆</b></div>`).join('')}</div>
+            <h4>Latest battles</h4><ul>${keys.slice(0, 30).map(k => { const g = entry.games[k]; return `<li>${face(g)}${esc(g.name)}<small>${esc(pretty(g.mode))} · ${esc(g.map)} · ${when(k)}</small>${g.match ? `<small>${g.match.k} kills, ${g.match.d} deaths, ${short(g.match.dmg)} damage, ${short(g.match.heal)} healing</small>` : ''}</span></span><b>${outcome(g)}${g.star ? ' ★' : ''}<small>${signed(g.change)}</small></b></li>`; }).join('')}</ul>`
             : '<p>No battles saved yet. Play a match, then come back.</p>'}
             <p style="margin:16px 0 0">${note}</p>
             ${ownKey(p.tag) ? '<button type="button" class="link" data-act="delete">Delete saved data</button>' : ''}`;
