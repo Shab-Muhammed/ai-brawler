@@ -617,7 +617,7 @@ header p{display:none}
         // 4. PROFILE & ROSTER ANALYTICS RENDERING
         // ==========================================
         function brawlerImg(b, cls) {
-            return `<img class="${cls}" src="https://cdn.brawlify.com/brawlers/borderless/${Number(b.id)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+            return `<img class="${cls}" src="https://cdn.brawlify.com/brawlers/borderless/${Number(b.id)}.png" alt="" loading="lazy" onerror="if(this.src.includes('/borderless/'))this.src=this.src.replace('/borderless/','/borders/');else this.style.visibility='hidden'">`;
         }
 
         function getAnalyzedMetrics() {
@@ -755,6 +755,12 @@ header p{display:none}
             return out;
         }
 
+        // API mode names look like "hotZone": show them as "Hot Zone"
+        function pretty(text) {
+            return text.replace(/\b([a-z]+(?:[A-Z][a-z0-9]*)+|knockout|bounty|heist|wipeout|duels)\b/g,
+                w => (w[0].toUpperCase() + w.slice(1)).replace(/([a-z])(?=[A-Z0-9])/g, '$1 '));
+        }
+
         function renderInsights() {
             const el = document.getElementById('insights');
             el.replaceChildren(...buildInsights().map(([title, lines]) => {
@@ -763,7 +769,7 @@ header p{display:none}
                                 lines.forEach(t => {
                     const li = document.createElement('li'), cut = t.indexOf(': ');
                     (cut < 0 ? [t] : [t.slice(0, cut), t.slice(cut + 2)]).forEach(v => {
-                        const span = document.createElement('span'); span.textContent = v; li.append(span);
+                        const span = document.createElement('span'); span.textContent = pretty(v); li.append(span);
                     });
                     ul.append(li);
                 });
