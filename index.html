@@ -702,7 +702,7 @@ header p{display:none}
             const account = [
                 `${(p.highestTrophies || 0) - (p.trophies || 0)} trophies below your best`,
                 `Wins: 3v3 ${pct(wins[0], total)}, solo ${pct(wins[1], total)}, duo ${pct(wins[2], total)}`,
-                `Experience level ${p.expLevel || 'n/a'}, ${all.length} brawlers`];
+                `Experience level: ${p.expLevel || 'n/a'}`, `Brawlers: ${all.length}`];
             const me = x.members.find(m => m.tag === p.tag);
             if (me) {
                 const t = x.members.map(m => m.trophies);
@@ -713,7 +713,7 @@ header p{display:none}
             const missing = all.filter(b => b.power >= 9 && (!b.gadgets?.length || !b.starPowers?.length || !b.gears?.length))
                 .sort((a, b) => b.trophies - a.trophies).slice(0, 5);
             out.push(['Roster', [
-                `${all.filter(b => b.power >= 9).length} at Power 9+, ${all.filter(b => b.power === 11).length} at Power 11`,
+                `Power 9 or higher: ${all.filter(b => b.power >= 9).length}`, `Power 11: ${all.filter(b => b.power === 11).length}`,
                 ...missing.map(b => `${b.name}: missing ${[!b.gadgets?.length && 'gadget', !b.starPowers?.length && 'star power', !b.gears?.length && 'gear'].filter(Boolean).join(', ')}`)]]);
 
             const modes = {}, picks = {}, foes = {}, mates = {};
@@ -1539,8 +1539,8 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
 .hasmap{position:relative;padding-right:20px}
 .hasmap::after{content:"›";position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--mute);font-size:1.3rem;font-weight:400}
 .hasmap:hover{opacity:.65}
-.role{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--fill);color:var(--text);margin-right:12px;vertical-align:middle}
-.role svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.role{width:28px;height:28px;object-fit:contain;flex:none}
+#insights li>span:has(>.role){display:flex;align-items:center;gap:14px;color:var(--text)!important;font-weight:500}
 </style>
 <script>
 (() => {
@@ -1673,19 +1673,15 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
 
     // underline map names so people know they can be opened
     const ROLE_ICONS = {
-        'Damage Dealer': '<path d="M13 3 5 14h6l-1 7 9-12h-6z"/>',
-        'Tank': '<path d="M12 3 4 6v6c0 5 3.5 7.5 8 9 4.500-1.500 8-4 8-9V6z"/>',
-        'Marksman': '<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
-        'Artillery': '<path d="M3 19C6 6 14 4 18 13"/><circle cx="19" cy="18" r="3"/>',
-        'Controller': '<circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="3"/>',
-        'Assassin': '<path d="M20 4 9 15M20 4h-4L7 13M20 4v4l-9 9M5 13l6 6M7 17l-4 4"/>',
-        'Support': '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'
+        'Tank': 90000000, 'Assassin': 90000001, 'Support': 90000002, 'Controller': 90000003,
+        'Damage Dealer': 90000004, 'Marksman': 90000005, 'Artillery': 90000006
     };
     new MutationObserver(() => document.querySelectorAll('#insights li>span').forEach(s => {
         if (ROLE_ICONS[s.textContent] && !s.querySelector('.role')) {
-            const icon = el('span', '', 'role');
-            icon.setAttribute('aria-hidden', 'true');
-            icon.innerHTML = `<svg viewBox="0 0 24 24">${ROLE_ICONS[s.textContent]}</svg>`;
+            const icon = el('img', '', 'role');
+            icon.alt = '';
+            icon.src = `https://cdn.bsinfox.com/class/${ROLE_ICONS[s.textContent]}.png`;
+            icon.onerror = () => icon.remove();
             s.prepend(icon);
         }
         const map = !s.classList.contains('hasmap') && mapIn(s);
