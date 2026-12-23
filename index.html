@@ -1237,6 +1237,7 @@ function mk(src, cls, title) {
         if (!i.src.includes('/borders/')) return i.remove();
         const letter = document.createElement('span');
         letter.className = 'ava letter'; letter.textContent = title[0];
+        letter.dataset.brawler = i.src.match(/(\d+)\.png/)?.[1];
         i.replaceWith(letter);
     };
     return i;
@@ -1246,7 +1247,10 @@ function kit(b) {
     row.className = 'kit';
     const addAll = (folder, owned, every) => (every?.length ? every : owned || []).forEach(a => {
         const has = (owned || []).some(o => o.id === a.id);
-        row.append(mk(`https://cdn.brawlify.com/${folder}/regular/${Number(a.id)}.png`, has ? '' : 'no', `${a.name}${has ? '' : ' (not unlocked)'}`));
+        const icon = mk(`https://cdn.brawlify.com/${folder}/regular/${Number(a.id)}.png`, has ? '' : 'no', `${a.name}${has ? '' : ' (not unlocked)'}`);
+        Object.assign(icon.dataset, { kit: folder, id: a.id, owner: b.id, name: a.name, has: has ? 1 : '' });
+        icon.title = '';
+        row.append(icon);
     });
     addAll('gadgets', b.gadgets, info.gadgets);
     addAll('star-powers', b.starPowers, info.starPowers);
@@ -1273,13 +1277,25 @@ function score(b) {
     if (b.hyperCharges) parts.push([12, b.hyperCharges.length ? 1 : 0]);
     return Math.round(100 * parts.reduce((n, [w, v]) => n + w * v, 0) / parts.reduce((n, [w]) => n + w, 0));
 }
+// your brawlers plus everyone in your battle log, longest names first
+function knownBrawlers() {
+    const seen = new Map((appState.currentProfile?.brawlers || []).map(b => [b.id, b]));
+    (appState.extra?.battles || []).forEach(item => {
+        const b = item.battle || {};
+        [...(b.teams || []).flat(), ...(b.players || [])].forEach(q => {
+            if (q.brawler?.name && !seen.has(q.brawler.id)) seen.set(q.brawler.id, q.brawler);
+        });
+    });
+    return [...seen.values()].sort((a, b) => b.name.length - a.name.length);
+}
 function decorate() {
     const own = appState.currentProfile?.brawlers || [];
+    const pool = knownBrawlers();
     document.querySelectorAll('#roster-grid>div, #tilt-list>div, #underleveled-list>div, #insights li').forEach(el => {
         if (el.dataset.done) return;
         el.dataset.done = 1;
         const text = (el.tagName === 'LI' ? [...el.children].map(c => c.textContent).join(' ') : el.textContent).toUpperCase();
-        const found = own.filter(b => new RegExp(`(^|[^A-Z0-9])${b.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Z0-9])`).test(text));
+        const found = pool.filter(b => new RegExp(`(^|[^A-Z0-9])${b.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Z0-9])`).test(text));
         const card = el.parentElement.id === 'roster-grid';
         if (card) {
             const b = own.find(o => o.name === el.querySelector('span.tracking-wide')?.textContent);
@@ -1294,7 +1310,7 @@ function decorate() {
         } else if (found.length === 1) {
             const holder = [...el.querySelectorAll(':scope > span')].find(s => s.textContent.toUpperCase().includes(found[0].name)) || el;
             holder.prepend(mk(`https://cdn.brawlify.com/brawlers/borderless/${found[0].id}.png`, 'ava', found[0].name));
-            if (el.querySelector('img:not(.ava):not(.simg)') === null) el.append(kit(found[0]));
+            if (own.some(o => o.id === found[0].id) && el.querySelector('img:not(.ava):not(.simg)') === null) el.append(kit(found[0]));
             if (el.querySelector('.simg')) el.querySelector('.ava').remove();
         } else {
             // put each portrait right beside its own name
@@ -1502,6 +1518,133 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
             <div class="rank">${rank}</div><p>${comment}</p>
             <ul>${parts.map(([name, , v]) => `<li><span>${name}</span><meter value="${v}"></meter><b>${Math.round(v * 100)}%</b></li>`).join('')}</ul>`;
     };
+})();
+</script>
+<style>
+#peek,#detail{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:16px}
+#peek{position:fixed;z-index:60;width:min(300px,calc(100vw - 16px));pointer-events:none}
+#detail{width:min(640px,calc(100vw - 32px));max-height:85vh;overflow:auto;padding:24px}
+#detail::backdrop{background:rgba(0,0,0,.7)}
+#peek h4,#detail h4{font-weight:700;font-size:1.1rem;margin-bottom:4px}
+#detail h5{font-weight:700;margin-top:16px}
+#peek p,#detail p{font-size:.9rem;line-height:1.5}
+#peek small,#detail small{color:var(--mute)}
+#peek img.map{display:block;width:100%;max-height:320px;object-fit:contain}
+#detail img.map{display:block;width:100%;max-height:65vh;object-fit:contain}
+#detail .close{float:right;color:var(--link)}
+.hasmap,.ava,.bimg,.simg,.kit img,.chip:has(.ava){cursor:pointer}
+.hasmap{text-decoration:underline dotted;text-underline-offset:3px}
+</style>
+<script>
+(() => {
+    const peek = document.createElement('div'), detail = document.createElement('dialog');
+    peek.id = 'peek'; peek.hidden = true; detail.id = 'detail';
+    document.body.append(peek, detail);
+    const el = (tag, text, cls) => {
+        const e = document.createElement(tag);
+        if (text) e.textContent = text;
+        if (cls) e.className = cls;
+        return e;
+    };
+
+    // map ids come with your battle log and the active events
+    function maps() {
+        const x = appState.extra || {}, out = new Map();
+        [...(x.events || []), ...(x.battles || [])].forEach(i => {
+            if (i.event?.map && i.event?.id) out.set(i.event.map, i.event.id);
+        });
+        return [...out].sort((a, b) => b[0].length - a[0].length);
+    }
+    const mapIn = node => maps().find(([name]) => node.textContent.includes(name));
+
+    // what is under the pointer?
+    function find(t) {
+        if (!t.closest || t.closest('#peek, #detail')) return null;
+        const item = t.closest('.kit img[data-kit]');
+        if (item) return { node: item, type: 'kit' };
+        const holder = t.closest('.chip') || t.closest('.ava, .bimg, .simg');
+        if (holder) {
+            const icon = holder.matches('.chip') ? holder.querySelector('.ava') : holder;
+            const id = icon?.dataset.brawler || icon?.src?.match(/brawlers\/\w+\/(\d+)/)?.[1];
+            if (id) return { node: holder, type: 'brawler', id: Number(id) };
+        }
+        const line = t.closest('#insights li>span');
+        const map = line && mapIn(line);
+        return map ? { node: line, type: 'map', name: map[0], id: map[1] } : null;
+    }
+
+    function content(hit, full) {
+        const box = document.createDocumentFragment();
+        if (hit.type === 'map') {
+            const img = el('img', '', 'map');
+            img.src = `https://cdn.brawlify.com/maps/regular/${Number(hit.id)}.png`;
+            img.alt = hit.name;
+            img.onerror = () => img.replaceWith(el('p', 'No image for this map yet.'));
+            box.append(el('h4', hit.name), img);
+        } else if (hit.type === 'kit') {
+            const d = hit.node.dataset, info = CATALOG[d.owner] || {};
+            const entry = [...(info.gadgets || []), ...(info.starPowers || [])].find(a => a.id === Number(d.id));
+            const kind = { gadgets: 'Gadget', 'star-powers': 'Star Power', gears: 'Gear' }[d.kit];
+            box.append(el('h4', d.name), el('small', `${kind} · ${d.has ? 'unlocked' : 'not unlocked'}`),
+                el('p', entry?.description || 'No description available.'));
+        } else {
+            const info = CATALOG[hit.id] || {};
+            const mine = appState.currentProfile?.brawlers.find(b => b.id === hit.id);
+            const name = mine?.name || knownBrawlers().find(b => b.id === hit.id)?.name || info.name || 'Brawler';
+            box.append(el('h4', name), el('small', [info.rarity?.name, info.class?.name].filter(n => n && n !== 'Unknown').join(' · ')));
+            box.append(el('p', mine ? `Power ${mine.power} · Rank ${mine.rank} · ${mine.trophies} trophies (peak ${mine.highestTrophies})` : 'You have not unlocked this brawler.'));
+            box.append(el('p', info.description || 'No details available yet.'));
+            if (full) [['Gadgets', info.gadgets], ['Star Powers', info.starPowers]].forEach(([title, list]) => {
+                if (!list?.length) return;
+                box.append(el('h5', title));
+                list.forEach(a => box.append(el('p', `${a.name}: ${a.description || 'No description.'}`)));
+            });
+        }
+        return box;
+    }
+
+    let timer, current;
+    function hide() { clearTimeout(timer); peek.hidden = true; current = null; }
+
+    // show after the mouse rests for half a second
+    document.addEventListener('pointerover', e => {
+        if (e.pointerType !== 'mouse') return;
+        const hit = find(e.target);
+        if (hit?.node === current) return;
+        hide();
+        if (!hit) return;
+        current = hit.node;
+        timer = setTimeout(() => {
+            peek.replaceChildren(content(hit), el('small', 'Click to expand'));
+            peek.hidden = false;
+            const r = hit.node.getBoundingClientRect();
+            const place = () => {
+                const below = r.bottom + 8, h = peek.offsetHeight;
+                peek.style.left = `${Math.max(8, Math.min(r.left, innerWidth - peek.offsetWidth - 8))}px`;
+                peek.style.top = `${Math.max(8, below + h > innerHeight ? r.top - h - 8 : below)}px`;
+            };
+            place();
+            peek.querySelector('img')?.addEventListener('load', place);
+        }, 500);
+    });
+    addEventListener('scroll', hide, { passive: true });
+
+    // click or tap opens the big window
+    document.addEventListener('click', e => {
+        if (e.target === detail) return detail.close();
+        const hit = find(e.target);
+        if (!hit) return;
+        hide();
+        const close = el('button', 'Close', 'close');
+        close.type = 'button'; close.onclick = () => detail.close();
+        detail.replaceChildren(close, content(hit, true));
+        detail.showModal();
+    });
+
+    // underline map names so people know they can be opened
+    new MutationObserver(() => document.querySelectorAll('#insights li>span').forEach(s => {
+        if (mapIn(s)) s.classList.add('hasmap');
+    })).observe(document.getElementById('insights'), { childList: true, subtree: true });
 })();
 </script>
 </body>
