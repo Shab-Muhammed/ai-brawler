@@ -205,6 +205,14 @@ header p{display:none}
 #chart-note{text-align:center;margin-top:12px;font-weight:600;font-size:.95rem}
 #forget{display:block;margin:0 auto;font-size:.8rem;color:var(--link)}
 </style>
+<style>
+#insights li .chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--fill);border-radius:980px;padding:4px 12px 4px 4px;white-space:nowrap}
+.chip:not(:has(.ava)){padding-left:12px}
+.chip .ava{margin:0;width:28px;height:28px;border-radius:50%}
+.letter{display:inline-grid;place-items:center;background:var(--line);font-weight:700}
+#insights li{align-items:center}
+</style>
 </head>
 <body class="noprofile min-h-screen flex flex-col antialiased selection:bg-brawl-yellow selection:text-black">
 
@@ -1213,7 +1221,14 @@ const CATALOG = {};
 function mk(src, cls, title) {
     const i = document.createElement('img');
     i.src = src; i.className = cls; i.alt = i.title = title; i.loading = 'lazy';
-    i.onerror = () => i.remove();
+    i.onerror = () => {
+        // brawler portraits: try the bordered version, then show the initial
+        if (i.src.includes('/borderless/')) return void (i.src = i.src.replace('/borderless/', '/borders/'));
+        if (!i.src.includes('/borders/')) return i.remove();
+        const letter = document.createElement('span');
+        letter.className = 'ava letter'; letter.textContent = title[0];
+        i.replaceWith(letter);
+    };
     return i;
 }
 function kit(b) {
@@ -1271,7 +1286,18 @@ function decorate() {
             if (el.querySelector('img:not(.ava):not(.simg)') === null) el.append(kit(found[0]));
             if (el.querySelector('.simg')) el.querySelector('.ava').remove();
         } else {
-            found.forEach(b => el.append(mk(`https://cdn.brawlify.com/brawlers/borderless/${b.id}.png`, 'ava', b.name)));
+            // put each portrait right beside its own name
+            const value = el.lastElementChild;
+            if (!value || !found.length) return;
+            const chips = value.textContent.split(', ').map(part => {
+                const chip = document.createElement('span'), b = found.find(o => part.toUpperCase().startsWith(o.name));
+                chip.className = 'chip';
+                if (b) chip.append(mk(`https://cdn.brawlify.com/brawlers/borderless/${b.id}.png`, 'ava', b.name));
+                chip.append(part);
+                return chip;
+            });
+            value.classList.add('chips');
+            value.replaceChildren(...chips);
         }
     });
 }
