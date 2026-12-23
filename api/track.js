@@ -27,8 +27,13 @@ function merge(games, tag, battles = []) {
     let result = b.result || '';
     if (!result && b.rank) result = b.rank <= (mode.toLowerCase().includes('solo') ? 4 : 2) ? 'victory' : 'defeat';
     const br = me.brawler || me.brawlers?.[0] || {};
+    const everyone = [...(b.teams || []).flat(), ...(b.players || [])];
+    const s = me.stats;
+    // match stats: kills, deaths, damage, healing, damage taken, and whether it was the most damage
+    const match = s && { k: s.kills || 0, d: s.deaths || 0, dmg: s.damageDealt || 0, heal: s.healing || 0,
+      tkn: s.damageTaken || 0, top: (s.damageDealt || 0) >= Math.max(...everyone.map(q => q.stats?.damageDealt || 0)) };
     games[item.battleTime] = { mode, map: item.event?.map || '', result, rank: b.rank || 0,
-      change: b.trophyChange || 0, star: b.starPlayer?.tag === '#' + tag, name: br.name || 'Unknown', id: br.id || 0 };
+      change: b.trophyChange || 0, star: b.starPlayer?.tag === '#' + tag, name: br.name || 'Unknown', id: br.id || 0, match };
   }
   Object.keys(games).sort().slice(0, -MAX_GAMES).forEach(k => delete games[k]);
   return games;
