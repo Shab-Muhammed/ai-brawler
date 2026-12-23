@@ -1274,7 +1274,7 @@ function decorate() {
     document.querySelectorAll('#roster-grid>div, #tilt-list>div, #underleveled-list>div, #insights li').forEach(el => {
         if (el.dataset.done) return;
         el.dataset.done = 1;
-        const text = el.textContent.toUpperCase();
+        const text = (el.tagName === 'LI' ? [...el.children].map(c => c.textContent).join(' ') : el.textContent).toUpperCase();
         const found = own.filter(b => new RegExp(`(^|[^A-Z0-9])${b.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Z0-9])`).test(text));
         const card = el.parentElement.id === 'roster-grid';
         if (card) {
@@ -1288,7 +1288,8 @@ function decorate() {
         } else if (el.closest('#trio')) {
             return;
         } else if (found.length === 1) {
-            el.prepend(mk(`https://cdn.brawlify.com/brawlers/borderless/${found[0].id}.png`, 'ava', found[0].name));
+            const holder = [...el.querySelectorAll(':scope > span')].find(s => s.textContent.toUpperCase().includes(found[0].name)) || el;
+            holder.prepend(mk(`https://cdn.brawlify.com/brawlers/borderless/${found[0].id}.png`, 'ava', found[0].name));
             if (el.querySelector('img:not(.ava):not(.simg)') === null) el.append(kit(found[0]));
             if (el.querySelector('.simg')) el.querySelector('.ava').remove();
         } else {
