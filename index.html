@@ -193,8 +193,8 @@ header p{display:none}
 #insights>div{background:var(--card);border-radius:18px;padding:22px 24px}
 #insights h3{font-size:1.25rem;margin-bottom:8px}
 #insights li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid var(--line);font-size:.95rem}
-#insights li span:first-child:not(:only-child){color:var(--mute)}
-#insights li span+span{text-align:right;font-weight:600}
+#insights li>span:first-child:not(:only-child){color:var(--mute)}
+#insights li>span+span{text-align:right;font-weight:600}
 </style>
 <style>
 #chart .chart-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px}
@@ -703,7 +703,8 @@ header p{display:none}
             const me = x.members.find(m => m.tag === p.tag);
             if (me) {
                 const t = x.members.map(m => m.trophies);
-                account.push(`Club role: ${me.role}. Members range ${Math.min(...t).toLocaleString()} to ${Math.max(...t).toLocaleString()} trophies`);
+                const role = { member: 'Member', senior: 'Senior', vicePresident: 'Vice President', president: 'President' }[me.role] || me.role;
+                account.push(`Club role: ${role}`, `Club trophy range: ${Math.min(...t).toLocaleString()} to ${Math.max(...t).toLocaleString()}`);
             }
             out.push(['Account', account]);
             const missing = all.filter(b => b.power >= 9 && (!b.gadgets?.length || !b.starPowers?.length || !b.gears?.length))
