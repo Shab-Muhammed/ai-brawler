@@ -158,8 +158,8 @@ header+div button{color:var(--link)!important}
 .logo svg{width:36px;height:36px;border:1px solid var(--line);border-radius:9px}
 .logo b{font-weight:400;color:var(--mute);margin-left:.18em}
 .noprofile main>section,.noprofile main>.grid,.noprofile .menu{display:none!important}
-.menu{position:relative;display:grid;grid-template-columns:repeat(4,1fr);max-width:480px;margin:24px auto!important;background:var(--line);border-radius:980px;padding:4px}
-.menu i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:980px;background:var(--card);transition:transform .35s ease}
+.menu{position:relative;display:grid;grid-template-columns:repeat(5,1fr);max-width:480px;margin:24px auto!important;background:var(--line);border-radius:980px;padding:4px}
+.menu i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/5);border-radius:980px;background:var(--card);transition:transform .35s ease}
 .menu button{position:relative;font-weight:600;font-size:.95rem}
 main>.grid{display:block!important}
 main>.grid>div{position:static!important}
@@ -413,6 +413,7 @@ header p{display:none}
                     </div>
                 </section>
 <section id="insights" class="bg-brawl-card p-5"></section>
+<section id="tracker" class="bg-brawl-card p-5"></section>
             </div>
 
             <!-- RIGHT COLUMN (5 cols): GEMINI AI COACH & INTERACTIVE CHAT -->
@@ -972,12 +973,12 @@ PLAYER PROFILE DATA:
     const panels = [...area.children[0].children, area.children[1].children[0]];
     const menu = document.createElement('nav');
     menu.className = 'menu';
-    menu.innerHTML = '<i></i>' + ['Priorities', 'Brawlers', 'Insights', 'Report'].map(n => `<button type="button">${n}</button>`).join('');
+    menu.innerHTML = '<i></i>' + ['Priorities', 'Brawlers', 'Insights', 'Tracker', 'Report'].map(n => `<button type="button">${n}</button>`).join('');
     overview.after(menu);
     const buttons = [...menu.querySelectorAll('button')];
     let current = 0, startX = null;
     function show(i) {
-        current = (i + 4) % 4;
+        current = (i + panels.length) % panels.length;
         panels.forEach((p, n) => { p.classList.add('panel'); p.classList.toggle('on', n === current); });
         buttons.forEach((b, n) => b.setAttribute('aria-pressed', n === current));
         menu.firstChild.style.transform = `translateX(${current * 100}%)`;
@@ -1531,7 +1532,8 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
 #peek small,#detail small{color:var(--mute)}
 #peek img.map{display:block;width:100%;max-height:320px;object-fit:contain}
 #detail img.map{display:block;width:100%;max-height:65vh;object-fit:contain}
-#detail .close{float:right;color:var(--link)}
+#detail .close{float:right;width:40px;height:40px;margin:-10px -10px 0 8px;border-radius:50%;font-size:1.75rem;line-height:1;color:var(--mute)}
+#detail .close:hover{background:var(--fill);color:var(--text)}
 .hasmap,.ava,.bimg,.simg,.kit img,.chip:has(.ava){cursor:pointer}
 .hasmap b,.hasmap small{display:block}
 #insights li>span.hasmap{color:var(--text)!important;font-weight:600;transition:opacity .2s}
@@ -1665,8 +1667,8 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
         const hit = find(e.target);
         if (!hit) return;
         hide();
-        const close = el('button', 'Close', 'close');
-        close.type = 'button'; close.onclick = () => detail.close();
+        const close = el('button', '×', 'close');
+        close.type = 'button'; close.setAttribute('aria-label', 'Close'); close.onclick = () => detail.close();
         detail.replaceChildren(close, content(hit, true));
         detail.showModal();
     });
@@ -1691,6 +1693,122 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
         const name = map[0], mode = s.textContent.replace(`(${name})`, '').replace(` on ${name}`, '').replace(name, '').trim();
         s.replaceChildren(el('b', name), ...(mode ? [el('small', mode)] : []));
     })).observe(document.getElementById('insights'), { childList: true, subtree: true });
+})();
+</script>
+<style>
+@media(max-width:480px){.menu button{font-size:.75rem}}
+#tracker{text-align:center}
+#tracker p{color:var(--mute);font-size:.9rem;margin:8px 0 16px}
+#tracker .brawl-btn{min-height:44px;padding:0 24px}
+#tracker .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:20px 0}
+#tracker .stats div{background:var(--fill);border-radius:12px;padding:12px}
+#tracker .stats b{display:block;font-size:1.5rem}
+#tracker .stats small{color:var(--mute)}
+#tracker h4{font-weight:700;margin:20px 0 4px;text-align:left}
+#tracker li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);text-align:left;font-size:.9rem}
+#tracker li small{display:block;color:var(--mute)}
+#tracker li>b{text-align:right;white-space:nowrap}
+#tracker .link{color:var(--link);margin-top:16px}
+</style>
+<script>
+(() => {
+    const box = document.getElementById('tracker');
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    let entry, shown = '', error = '';
+    const keyName = tag => 'track_key:' + tag;
+    const ownKey = tag => { try { return localStorage.getItem(keyName(tag)); } catch { return null; } };
+
+    async function api(tag, action) {
+        const id = tag.replace('#', '');
+        const r = await fetch(action ? '/api/track' : `/api/track?tag=${encodeURIComponent(id)}`, action
+            ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tag: id, action, key: ownKey(tag) }) }
+            : undefined);
+        const body = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(body.error || `Server error ${r.status}.`);
+        if (body.key) try { localStorage.setItem(keyName(tag), body.key); } catch {}
+        return body.entry;
+    }
+
+    async function refresh() {
+        const tag = appState.currentProfile?.tag;
+        if (!tag || appState.mode !== 'api') return draw();
+        if (tag !== shown) { shown = tag; entry = undefined; error = ''; draw(); }
+        try {
+            const next = await api(tag);
+            if (tag !== shown) return;
+            entry = next; error = '';
+        } catch (e) { error = e.message; }
+        draw();
+    }
+
+    function draw() {
+        const p = appState.currentProfile;
+        if (!p) return;
+        if (appState.mode !== 'api') {
+            box.innerHTML = '<p>Tracking needs a live profile. Search by player tag to use it.</p>';
+            return;
+        }
+        if (entry === undefined) {
+            box.innerHTML = `<p>${esc(error || 'Loading tracking data…')}</p>`;
+            return;
+        }
+        const note = 'Battles are checked every 10 minutes, even when this page is closed. Anyone who searches this tag can see the history. Only the device that started tracking can stop or delete it. The game does not share kills, so they cannot be counted.';
+        if (!entry) {
+            box.innerHTML = `<h3>Track ${esc(p.name)}</h3><p>${note}</p><button type="button" class="brawl-btn" data-act="start">Start tracking</button>`;
+            return;
+        }
+        const keys = Object.keys(entry.games).sort().reverse(), games = keys.map(k => entry.games[k]);
+        const count = r => games.filter(g => g.result === r).length;
+        const wins = count('victory'), losses = count('defeat'), net = games.reduce((n, g) => n + g.change, 0);
+        const signed = n => (n > 0 ? '+' : '') + n;
+        const stats = [['Battles', games.length], ['Wins', wins], ['Losses', losses], ['Draws', count('draw')],
+            ['Win rate', wins + losses ? Math.round(100 * wins / (wins + losses)) + '%' : '–'],
+            ['Star player', games.filter(g => g.star).length], ['Trophy change', signed(net)]];
+        const by = {};
+        games.forEach(g => {
+            const row = by[g.name] ||= { id: g.id, n: 0, w: 0, l: 0, t: 0 };
+            row.n++; row.t += g.change;
+            if (g.result === 'victory') row.w++;
+            if (g.result === 'defeat') row.l++;
+        });
+        const when = k => new Date(k.replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)/, '$1-$2-$3T$4:$5:$6'))
+            .toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const face = g => `<span style="display:flex;align-items:center">${brawlerImg(g, 'simg')}<span>`;
+        const outcome = g => g.rank ? `Rank ${g.rank}` : ({ victory: 'Win', defeat: 'Loss', draw: 'Draw' }[g.result] || '–');
+        box.innerHTML = `<h3>Tracking ${esc(p.name)}</h3>
+            <p>Since ${new Date(entry.since).toLocaleDateString()}. Last checked ${new Date(entry.checked).toLocaleTimeString()}.</p>
+            ${!entry.on ? '<button type="button" class="brawl-btn" data-act="start">Resume tracking</button>' : ownKey(p.tag) ? '<button type="button" class="brawl-btn" data-act="stop">Stop tracking</button>' : ''}
+            <div class="stats">${stats.map(([k, v]) => `<div><b>${v}</b><small>${k}</small></div>`).join('')}</div>
+            ${games.length ? `<h4>By brawler</h4><ul>${Object.entries(by).sort((a, b) => b[1].n - a[1].n).map(([name, r]) =>
+                `<li>${face({ id: r.id })}${esc(name)}<small>${r.n} battles, ${r.w} wins, ${r.l} losses</small></span></span><b>${signed(r.t)}</b></li>`).join('')}</ul>
+            <h4>Latest battles</h4><ul>${keys.slice(0, 30).map(k => { const g = entry.games[k]; return `<li>${face(g)}${esc(g.name)}<small>${esc(pretty(g.mode))} · ${esc(g.map)} · ${when(k)}</small></span></span><b>${outcome(g)}${g.star ? ' ★' : ''}<small>${signed(g.change)}</small></b></li>`; }).join('')}</ul>`
+            : '<p>No battles saved yet. Play a match, then come back.</p>'}
+            <p style="margin:16px 0 0">${note}</p>
+            ${ownKey(p.tag) ? '<button type="button" class="link" data-act="delete">Delete saved data</button>' : ''}`;
+    }
+
+    box.onclick = async e => {
+        const button = e.target.closest('[data-act]'), p = appState.currentProfile;
+        if (!button || !p) return;
+        const action = button.dataset.act;
+        // second tap confirms a delete
+        if (action === 'delete' && !button.dataset.sure) { button.dataset.sure = 1; button.textContent = 'Tap again to delete'; return; }
+        button.disabled = true;
+        try {
+            const next = await api(p.tag, action);
+            if (appState.currentProfile.tag === p.tag) { entry = next; draw(); }
+        } catch (err) {
+            button.disabled = false;
+            showToast(err.message, 'error');
+        }
+    };
+
+    const render = renderProfileDashboard;
+    renderProfileDashboard = function () {
+        render();
+        refresh();
+    };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && appState.currentProfile) refresh(); });
 })();
 </script>
 </body>
