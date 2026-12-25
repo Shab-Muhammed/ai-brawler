@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Page not found · Brawl Coach</title>
+<title>Page Not Found: Look Up Your Stats | Brawl Coach</title>
+<meta name="description" content="This page isn't here. Enter your Brawl Stars player tag to look up your stats, or head back to the home page.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ff9f0a'/%3E%3Cpath d='M32 11l6 13.8 15 1.4-11.3 9.9 3.3 14.7L32 43.1l-13 7.7 3.3-14.7L11 26.2l15-1.4z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light dark;--page:#f5f5f7;--surface:#fff;--text:#1d1d1f;--muted:#6e6e73;--line:#d2d2d7;--link:#0066cc}
@@ -50,7 +51,7 @@ footer{font-size:.75rem;color:var(--muted);text-align:center}
   <div id="error" role="alert"></div>
   <a class="home" href="/">Go to the home page</a>
 </main>
-<footer>This material is unofficial and is not endorsed by Supercell. <a href="https://supercell.com/en/fan-content-policy/">Fan Content Policy</a></footer>
+<footer>This material is unofficial and is not endorsed by Supercell. <a href="https://supercell.com/en/fan-content-policy/">Fan Content Policy</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></footer>
 <script>
 document.getElementById('search').addEventListener('submit', e => {
   e.preventDefault();
@@ -65,5 +66,6 @@ document.getElementById('search').addEventListener('submit', e => {
   catch { error.textContent = 'Your browser blocked saving the tag. Search it on the home page.'; }
 });
 </script>
+<script src="/consent.js"></script>
 </body>
 </html>

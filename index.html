@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Brawl Coach: Brawl Stars stats by player tag</title>
+    <title>Brawl Stars Stats by Player Tag | Brawl Coach</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%23ffd60a%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23ff9500%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2715%27%20fill%3D%27url%28%23g%29%27/%3E%3Cpath%20d%3D%27M32%2011l6%2013.8%2015%201.4-11.3%209.9%203.3%2014.7L32%2043.100l-13%207.7%203.3-14.700L11%2026.200l15-1.4z%27%20fill%3D%27%23fff%27%20stroke%3D%27%23fff%27%20stroke-width%3D%273%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E">
-<meta name="description" content="Enter your Brawl Stars tag to see your brawlers, trophy drops and upgrade priorities.">
+<meta name="description" content="Enter your Brawl Stars player tag to see your brawlers, where you're losing trophies and which upgrades to make next. Get a free AI coaching report.">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Lilita One (Brawl aesthetic headers) & Inter -->
@@ -216,6 +216,67 @@ header p{display:none}
 #profile-overview .grid>div>span{white-space:nowrap}
 #stat-sd{font-size:clamp(1rem,4.5vw,1.25rem)!important}
 </style>
+<style>
+@media(max-height:600px){
+  .hero{padding:0 0 24px}
+  .hero h2{font-size:2rem}
+  .hero p{font-size:1rem;margin-top:8px}
+  .search{margin-top:16px}
+}
+</style>
+<link rel="canonical" href="https://brawlcoach.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brawl Coach">
+<meta property="og:url" content="https://brawlcoach.vercel.app/">
+<meta property="og:title" content="Brawl Stars Stats by Player Tag | Brawl Coach">
+<meta property="og:description" content="Enter your Brawl Stars player tag to see your brawlers, where you're losing trophies and which upgrades to make next. Get a free AI coaching report.">
+<meta property="og:image" content="https://brawlcoach.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Brawl Coach: Know what to upgrade next.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+#mobile-cta{display:none}
+/* tablets and phones */
+@media(max-width:1023px){
+  main{padding-left:20px!important;padding-right:20px!important}
+}
+/* phones */
+@media(max-width:640px){
+  main{padding-left:16px!important;padding-right:16px!important}
+  main section.bg-brawl-card,#account-score,#chart{padding:20px 16px!important}
+  #insights.bg-brawl-card{padding:0!important}
+  #insights>div{padding:20px 16px 8px}
+  #insights nav{gap:20px}
+  .search{flex-wrap:wrap}
+  .search>div{flex:1 1 100%}
+  .search #fetch-btn{flex:1;justify-content:center}
+  body:not(.noprofile){padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+  #mobile-cta{display:block;position:fixed;left:0;right:0;bottom:0;z-index:45;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+  #mobile-cta[hidden]{display:none}
+  #mobile-cta button{width:100%;min-height:48px;border-radius:980px;background:#0071e3;color:#fff;font-weight:600}
+  body:has(input:focus,textarea:focus) #mobile-cta{display:none}
+}
+/* small phones */
+@media(max-width:360px){
+  .hero h2{font-size:2rem}
+  .hero p{font-size:1rem}
+  #account-score li{grid-template-columns:96px 1fr 40px;gap:8px}
+}
+@media print{#mobile-cta{display:none!important}}
+</style>
+<style>
+#skeleton i{display:block;height:160px;border-radius:18px;background:var(--card);margin-top:16px;animation:pulse 1.2s ease-in-out infinite alternate}
+#skeleton i:first-of-type{height:112px}
+@keyframes pulse{to{opacity:.4}}
+button:disabled{opacity:.6;cursor:wait}
+@media(prefers-reduced-motion:reduce){#skeleton i{animation:none}}
+</style>
+<style>
+.field-error{color:#c4001a;font-size:.9rem;margin:8px 0;text-align:center}
+@media(prefers-color-scheme:dark){.field-error{color:#ff6961}}
+html body [aria-invalid="true"]:not(#_):not(#__){border-color:#e0342b!important}
+</style>
 </head>
 <body class="noprofile min-h-screen flex flex-col antialiased selection:bg-brawl-yellow selection:text-black">
 
@@ -261,6 +322,8 @@ header p{display:none}
                 </button>
             </div>
 <small>Your tag is under your name on your in-game profile. Press Enter to search.</small></div>
+
+        <div id="skeleton" role="status" hidden><span class="sr-only">Loading your profile</span><i></i><i></i><i></i></div>
 
         <!-- 1. PROFILE OVERVIEW DASHBOARD -->
         <section id="profile-overview" class="bg-brawl-card border-2 border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl relative overflow-hidden">
@@ -454,7 +517,7 @@ header p{display:none}
             </div>
         </div>
     </main>
-<footer class="max-w-7xl mx-auto px-4 py-8 text-xs text-slate-500">This material is unofficial and is not endorsed by Supercell. For more information see Supercell's Fan Content Policy: <a class="underline" href="https://supercell.com/en/fan-content-policy/">supercell.com/fan-content-policy</a>. Game images from the Brawlify CDN.</footer>
+<footer class="max-w-7xl mx-auto px-4 py-8 text-xs text-slate-500">This material is unofficial and is not endorsed by Supercell. For more information see Supercell's Fan Content Policy: <a class="underline" href="https://supercell.com/en/fan-content-policy/">supercell.com/fan-content-policy</a>. Game images from the Brawlify CDN. <a class="underline" href="/privacy.html">Privacy</a> · <a class="underline" href="/terms.html">Terms</a></footer>
 
     <!-- API & Data Settings Modal -->
     <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -531,17 +594,37 @@ header p{display:none}
         // ==========================================
         function updateModeBanner() {}
 
+        // inline error under a field; clears as soon as the person types
+        function fieldError(input, message, after = input) {
+            let note = document.getElementById(input.id + '-error');
+            if (!note) {
+                note = document.createElement('p');
+                note.id = input.id + '-error'; note.className = 'field-error'; note.setAttribute('role', 'alert');
+                after.after(note);
+                input.setAttribute('aria-describedby', note.id);
+                input.addEventListener('input', () => fieldError(input, '', after));
+            }
+            note.textContent = message; note.hidden = !message;
+            input.setAttribute('aria-invalid', !!message);
+            if (message) input.focus({ preventScroll: true });
+        }
+        const TAG = /^[0289PYLQGRJCUV]{3,14}$/;
+        const TAG_HELP = 'Tags use only these characters: 0 2 8 9 P Y L Q G R J C U V. A zero is not the letter O.';
+
         async function handleFetchPlayer() {
             const rawTag = document.getElementById('player-tag-input').value.trim().toUpperCase().replace('#', '');
-            if (!rawTag) {
-                showToast('Please enter a valid Player Tag (e.g., 2PP).', 'warning');
-                return;
-            }
+            const field = document.getElementById('player-tag-input'), row = document.querySelector('.search');
+            const problem = !rawTag ? 'Enter your player tag.' : !TAG.test(rawTag) ? TAG_HELP : '';
+            fieldError(field, problem, row);
+            if (problem) return;
 
             const btn = document.getElementById('fetch-btn');
+            if (btn.disabled) return; // Enter pressed again while loading
+            const skeleton = document.getElementById('skeleton');
             const origHtml = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>LOADING...</span>`;
+            skeleton.hidden = false;
 
             try {
                 const response = await fetch(`/api/player?tag=${encodeURIComponent(rawTag)}`);
@@ -575,17 +658,18 @@ header p{display:none}
 
             } catch (err) {
                 console.error(err);
-                showToast(`API Fetch Failed: ${err.message} Your previous profile is still shown.`, 'error');
+                fieldError(field, err instanceof TypeError ? 'Could not connect. Check your internet and try again.' : err.message, row);
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = origHtml;
+                skeleton.hidden = true;
             }
         }
 
         function importRawJson() {
             const raw = document.getElementById('raw-json-input').value.trim();
             if (!raw) {
-                showToast('Please paste valid Brawl Stars player JSON first.', 'warning');
+                fieldError(document.getElementById('raw-json-input'), 'Paste your player JSON first.');
                 return;
             }
             try {
@@ -606,7 +690,7 @@ header p{display:none}
                 closeSettingsModal();
                 showToast(`Imported JSON profile for ${parsed.name}!`, 'success');
             } catch (e) {
-                showToast(`Invalid JSON: ${e.message}`, 'error');
+                fieldError(document.getElementById('raw-json-input'), `That JSON didn't load: ${e.message}`);
             }
         }
 
@@ -621,7 +705,7 @@ header p{display:none}
         // 4. PROFILE & ROSTER ANALYTICS RENDERING
         // ==========================================
         function brawlerImg(b, cls) {
-            return `<img class="${cls}" src="https://cdn.brawlify.com/brawlers/borderless/${Number(b.id)}.png" alt="" loading="lazy" onerror="if(this.src.includes('/borderless/'))this.src=this.src.replace('/borderless/','/borders/');else this.style.visibility='hidden'">`;
+            return `<img class="${cls}" src="https://cdn.brawlify.com/brawlers/borderless/${Number(b.id)}.png" alt="${String(b.name || 'Brawler').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)} portrait" loading="lazy" onerror="if(this.src.includes('/borderless/'))this.src=this.src.replace('/borderless/','/borders/');else this.style.visibility='hidden'">`;
         }
 
         function getAnalyzedMetrics() {
@@ -651,7 +735,9 @@ header p{display:none}
             document.getElementById('player-name').textContent = p.name || 'Unknown Brawler';
             document.getElementById('player-tag-display').textContent = p.tag || '#UNKNOWN';
             const icon = Number(p.icon?.id) || 28000000;
+            // alt is set below as a property, so a player name can't inject HTML
             document.getElementById('player-avatar').innerHTML = `<img src="https://cdn.brawlify.com/profile-icons/regular/${icon}.png" alt="Profile icon" class="w-full h-full rounded-2xl" onerror="this.style.visibility='hidden'">`;
+            document.querySelector('#player-avatar img').alt = `${p.name || 'Player'}'s profile icon`;
             document.getElementById('player-club').textContent = p.club?.name || 'No Club';
             document.getElementById('player-exp').textContent = p.expLevel || '—';
 
@@ -1094,7 +1180,13 @@ renderInsights = function () {
 async function squad() {
     const list = document.getElementById('trio');
     const tags = document.getElementById('mates').value.split(',').map(t => t.trim().replace('#', '')).filter(Boolean).slice(0, 2);
-    if (!tags.length) return showToast('Enter one or two tags.', 'warning');
+    const field = document.getElementById('mates');
+    const problem = !tags.length ? 'Enter one or two tags.' : tags.every(t => TAG.test(t.toUpperCase())) ? '' : TAG_HELP;
+    fieldError(field, problem);
+    if (problem) return;
+    const button = document.querySelector('#insights [onclick="squad()"]');
+    button.disabled = true;
+    button.textContent = 'Loading…';
     try {
         const friends = await Promise.all(tags.map(async t => {
             const d = await (await fetch(`/api/player?tag=${encodeURIComponent(t)}`)).json();
@@ -1110,7 +1202,8 @@ async function squad() {
             li.textContent = `${pl.name}: ${pick ? pick.name : 'no Power 9+ brawler'}`;
             return li;
         }));
-    } catch (e) { showToast(e.message, 'error'); }
+    } catch (e) { fieldError(field, e.message); }
+    finally { button.disabled = false; button.textContent = 'Suggest trio'; }
 }
 
 function shareCard() {
@@ -1238,6 +1331,7 @@ function mk(src, cls, title) {
         if (!i.src.includes('/borders/')) return i.remove();
         const letter = document.createElement('span');
         letter.className = 'ava letter'; letter.textContent = title[0];
+        letter.setAttribute('role', 'img'); letter.setAttribute('aria-label', title);
         letter.dataset.brawler = i.src.match(/(\d+)\.png/)?.[1];
         i.replaceWith(letter);
     };
@@ -1681,7 +1775,7 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
     new MutationObserver(() => document.querySelectorAll('#insights li>span').forEach(s => {
         if (ROLE_ICONS[s.textContent] && !s.querySelector('.role')) {
             const icon = el('img', '', 'role');
-            icon.alt = '';
+            icon.alt = `${s.textContent} class icon`;
             icon.src = `https://cdn.bsinfox.com/class/${ROLE_ICONS[s.textContent]}.png`;
             icon.onerror = () => icon.remove();
             s.prepend(icon);
@@ -1797,7 +1891,7 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
             ${!entry.on ? '<button type="button" class="brawl-btn" data-act="start">Resume tracking</button>' : ownKey(p.tag) ? '<button type="button" class="brawl-btn" data-act="stop">Stop tracking</button>' : ''}
             <div class="stats">${stats.map(([k, v]) => `<div><b>${v}</b><small>${k}</small></div>`).join('')}</div>
             ${games.length ? `<h4>By brawler</h4><div class="tiles">${Object.entries(by).sort((a, b) => b[1].n - a[1].n).map(([name, r]) =>
-                `<div>${brawlerImg({ id: r.id }, 'bimg')}<strong>${esc(name)}</strong><small>${r.n} battle${r.n === 1 ? '' : 's'}</small><small>${r.w} won, ${r.l} lost</small><small>${r.w + r.l ? Math.round(100 * r.w / (r.w + r.l)) + '% win rate' : 'No win rate yet'}</small><small>★ ${r.s} star player</small>${r.m ? `<small>K/D ${ratio(r.k, r.d)}</small><small>${(r.k / r.m).toFixed(1)} kills a battle</small>` : ''}${Object.keys(r.maps).length ? `<small>Best map: ${esc(Object.entries(r.maps).sort((a, b) => b[1] - a[1])[0][0])}</small>` : ''}<b>${signed(r.t)} 🏆</b></div>`).join('')}</div>
+                `<div>${brawlerImg({ id: r.id, name }, 'bimg')}<strong>${esc(name)}</strong><small>${r.n} battle${r.n === 1 ? '' : 's'}</small><small>${r.w} won, ${r.l} lost</small><small>${r.w + r.l ? Math.round(100 * r.w / (r.w + r.l)) + '% win rate' : 'No win rate yet'}</small><small>★ ${r.s} star player</small>${r.m ? `<small>K/D ${ratio(r.k, r.d)}</small><small>${(r.k / r.m).toFixed(1)} kills a battle</small>` : ''}${Object.keys(r.maps).length ? `<small>Best map: ${esc(Object.entries(r.maps).sort((a, b) => b[1] - a[1])[0][0])}</small>` : ''}<b>${signed(r.t)} 🏆</b></div>`).join('')}</div>
             <h4>Latest battles</h4><ul>${keys.slice(0, 30).map(k => { const g = entry.games[k]; return `<li>${face(g)}${esc(g.name)}<small>${esc(pretty(g.mode))} · ${esc(g.map)} · ${when(k)}</small>${g.match ? `<small>${g.match.k} kills, ${g.match.d} deaths, ${short(g.match.dmg)} damage, ${short(g.match.heal)} healing</small>` : ''}</span></span><b>${outcome(g)}${g.star ? ' ★' : ''}<small>${signed(g.change)}</small></b></li>`; }).join('')}</ul>`
             : '<p>No battles saved yet. Play a match, then come back.</p>'}
             <p style="margin:16px 0 0">${note}</p>
@@ -1828,5 +1922,20 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
     document.addEventListener('visibilitychange', () => { if (!document.hidden && appState.currentProfile) refresh(); });
 })();
 </script>
+<div id="mobile-cta" hidden><button type="button">Search another tag</button></div>
+<script>
+(() => {
+    const bar = document.getElementById('mobile-cta'), search = document.querySelector('.search');
+    // show the button only once the main search has scrolled out of view
+    new IntersectionObserver(([e]) => bar.hidden = e.isIntersecting).observe(search);
+    bar.querySelector('button').onclick = () => {
+        const input = document.getElementById('player-tag-input');
+        input.focus({ preventScroll: true });
+        input.select();
+        search.scrollIntoView({ block: 'center' });
+    };
+})();
+</script>
+<script src="/consent.js"></script>
 </body>
 </html>
