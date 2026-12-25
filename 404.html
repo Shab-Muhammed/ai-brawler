@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found · Brawl Coach</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ff9f0a'/%3E%3Cpath d='M32 11l6 13.8 15 1.4-11.3 9.9 3.3 14.7L32 43.1l-13 7.7 3.3-14.7L11 26.2l15-1.4z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--page:#f5f5f7;--surface:#fff;--text:#1d1d1f;--muted:#6e6e73;--line:#d2d2d7;--link:#0066cc}
+@media(prefers-color-scheme:dark){:root{--page:#000;--surface:#1d1d1f;--text:#f5f5f7;--muted:#a1a1a6;--line:#38383a;--link:#2997ff}}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--page);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
+header,main,footer{width:100%;max-width:1120px;margin:0 auto;padding:16px 24px}
+.logo{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:inherit;text-decoration:none;font-size:1.25rem;font-weight:800;letter-spacing:-.04em}
+.logo svg{width:28px;height:28px}
+.logo span span{font-weight:400;color:var(--muted);margin-left:.18em}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.code{color:var(--muted);font-weight:600}
+h1{font-size:clamp(40px,8vw,64px);line-height:1.08;letter-spacing:-.02em;margin:8px 0 16px}
+p{color:var(--muted);max-width:440px}
+form{display:flex;flex-wrap:wrap;gap:8px;width:100%;max-width:480px;margin:32px 0 8px}
+input,button{min-height:52px;border-radius:980px;font:inherit}
+input{flex:1 1 200px;min-width:0;padding:0 20px;background:var(--surface);color:var(--text);border:1px solid var(--line);text-transform:uppercase}
+input::placeholder{text-transform:none;color:var(--muted)}
+button{flex:1 0 auto;padding:0 24px;border:0;background:#0071e3;color:#fff;font-weight:600;cursor:pointer}
+#error{min-height:24px;font-size:.9rem;color:var(--text)}
+a{color:var(--link)}
+.home{display:inline-block;padding:12px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+footer{font-size:.75rem;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">
+    <svg aria-hidden="true" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#ff9f0a"/><path d="M32 11l6 13.8 15 1.4-11.3 9.9 3.3 14.7L32 43.1l-13 7.7 3.3-14.7L11 26.2l15-1.4z" fill="#fff"/></svg>
+    <span>Brawl<span>Coach</span></span>
+  </a>
+</header>
+<main>
+  <div class="code">Error 404</div>
+  <h1>This page isn’t here.</h1>
+  <p>The link may be wrong or the page may have moved. You can still look up your stats.</p>
+  <form id="search" novalidate>
+    <input id="tag" aria-label="Player tag" aria-describedby="error" placeholder="Your player tag" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <button type="submit">Show my stats</button>
+  </form>
+  <div id="error" role="alert"></div>
+  <a class="home" href="/">Go to the home page</a>
+</main>
+<footer>This material is unofficial and is not endorsed by Supercell. <a href="https://supercell.com/en/fan-content-policy/">Fan Content Policy</a></footer>
+<script>
+document.getElementById('search').addEventListener('submit', e => {
+  e.preventDefault();
+  const tag = document.getElementById('tag').value.trim().toUpperCase().replace('#', '');
+  const error = document.getElementById('error');
+  if (!/^[0289PYLQGRJCUV]{3,14}$/.test(tag)) {
+    error.textContent = 'That tag doesn’t look right. Copy it from under your name in your in-game profile.';
+    return;
+  }
+  // the home page loads the saved tag on open
+  try { localStorage.setItem('last_tag', '#' + tag); location.href = '/'; }
+  catch { error.textContent = 'Your browser blocked saving the tag. Search it on the home page.'; }
+});
+</script>
+</body>
+</html>
