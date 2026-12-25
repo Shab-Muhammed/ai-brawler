@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-    <meta name="google-site-verification" content="8PJUgzvQRFYXQoA7LU8m0mYwsTMa4YrvAtv2MP4aDN8" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Brawl Stars Stats by Player Tag | Brawl Coach</title>
@@ -278,6 +277,30 @@ button:disabled{opacity:.6;cursor:wait}
 @media(prefers-color-scheme:dark){.field-error{color:#ff6961}}
 html body [aria-invalid="true"]:not(#_):not(#__){border-color:#e0342b!important}
 </style>
+<style>
+#about{width:100%;max-width:680px;margin:64px auto 0;padding:0 24px}
+#about h2{font-size:1.5rem;margin-bottom:8px}
+#about h3{font-size:1.05rem;margin-top:24px}
+#about p{color:var(--mute);line-height:1.6;margin-top:4px}
+</style>
+<style>
+#calc{width:100%;max-width:680px;margin:64px auto 0;padding:0 24px;scroll-margin-top:80px}
+#calc h2{font-size:1.5rem}
+#calc p,#calc small{color:var(--mute);margin:8px 0}
+#calc small{display:block;font-size:.8rem}
+#calc label{display:block;font-weight:600;margin-top:12px}
+#calc input:not([type=checkbox]),#calc select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px}
+#calc .row{display:flex;gap:12px}
+#calc .row label{flex:1}
+#calc fieldset{border:0;margin:20px 0 0;padding:0}
+#calc legend{font-weight:700}
+#calc .item{display:flex;gap:12px;align-items:flex-start;font-weight:400;padding:4px 0}
+#calc .item input{width:20px;height:20px;min-height:0;margin-top:2px;flex:none}
+#calc-suggest{margin-top:20px;min-height:48px;padding:0 24px;border-radius:980px;background:#0071e3;color:#fff;font-weight:600}
+#calc-total{background:var(--card);border-radius:18px;padding:20px;margin:12px 0}
+#calc-total b{display:block;font-size:2rem}
+#calc-total span{display:block;color:var(--mute)}
+</style>
 </head>
 <body class="noprofile min-h-screen flex flex-col antialiased selection:bg-brawl-yellow selection:text-black">
 
@@ -287,6 +310,7 @@ html body [aria-invalid="true"]:not(#_):not(#__){border-color:#e0342b!important}
     <!-- Top Navigation Bar -->
     <header class="sticky top-0 z-40 bg-brawl-card/90 backdrop-blur-md border-b border-slate-800/80 shadow-lg">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+            <a href="#calc" style="order:2;color:var(--link);font-size:.9rem;padding:8px 0">Upgrade calculator</a>
             <!-- Brand -->
             <div class="flex items-center gap-3">
                 
@@ -518,6 +542,32 @@ html body [aria-invalid="true"]:not(#_):not(#__){border-color:#e0342b!important}
             </div>
         </div>
     </main>
+<div id="calc">
+<h2>Upgrade calculator</h2>
+<p>Pick a brawler, a target level and the items you want.</p>
+<label>Brawler<input id="calc-name" list="calc-list" placeholder="Search, e.g. Shelly" autocomplete="off"></label><datalist id="calc-list"></datalist>
+<div id="calc-body" hidden>
+  <div class="row"><label>Current level<select id="calc-from"></select></label><label>Target level<select id="calc-to"></select></label></div>
+  <div id="calc-items"></div>
+  <button type="button" id="calc-suggest">Use suggested build</button>
+  <p id="calc-tip"></p>
+  <div id="calc-total" role="status"></div>
+</div>
+<p><small>Standard prices checked December 2026. Buffies, epic and mythic gears, discounts and free drops are not included.</small></p>
+</div>
+<div id="about">
+<h2>How Brawl Coach reads your Brawl Stars stats</h2>
+<h3>Where do I find my player tag?</h3>
+<p>It is under your name on your in-game profile. Enter it above to see your trophies, brawlers and recent battles.</p>
+<h3>What does the account score mean?</h3>
+<p>It is a score out of 100 based on your best trophy total, brawlers unlocked, power levels, gadgets, star powers, gears and 3v3 wins. It is our own measure, not an official game rating.</p>
+<h3>Which brawlers should I upgrade next?</h3>
+<p>"Upgrade next" lists brawlers with 650 or more trophies that are still Power 9 or lower. "Below your peak" lists brawlers at least 40 trophies under their best.</p>
+<h3>Are the coin costs exact?</h3>
+<p>No. They are estimates, and some gears cost more than we assume. Check the price in the game before you spend.</p>
+<h3>What is the coaching report?</h3>
+<p>A written summary of what to upgrade and push, made by Google's Gemini AI. You get one report, and it is for people aged 18 or over.</p>
+</div>
 <footer class="max-w-7xl mx-auto px-4 py-8 text-xs text-slate-500">This material is unofficial and is not endorsed by Supercell. For more information see Supercell's Fan Content Policy: <a class="underline" href="https://supercell.com/en/fan-content-policy/">supercell.com/fan-content-policy</a>. Game images from the Brawlify CDN. <a class="underline" href="/privacy.html">Privacy</a> · <a class="underline" href="/terms.html">Terms</a></footer>
 
     <!-- API & Data Settings Modal -->
@@ -1923,7 +1973,7 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
     document.addEventListener('visibilitychange', () => { if (!document.hidden && appState.currentProfile) refresh(); });
 })();
 </script>
-<div id="mobile-cta" hidden><button type="button">Search another tag</button></div>
+<div id="mobile-cta" hidden><button type="button">Search a player tag</button></div>
 <script>
 (() => {
     const bar = document.getElementById('mobile-cta'), search = document.querySelector('.search');
@@ -1935,6 +1985,106 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
         input.select();
         search.scrollIntoView({ block: 'center' });
     };
+})();
+</script>
+<script>
+(() => {
+    // cost to reach level 2, 3 ... 11
+    const COINS = [20, 35, 75, 140, 290, 480, 800, 1250, 1875, 2800];
+    const POINTS = [20, 30, 50, 80, 130, 210, 340, 550, 890, 1440];
+    const GEAR_NAMES = ['Damage', 'Shield', 'Health', 'Speed', 'Vision', 'Gadget Cooldown'];
+    const ROLE_GEARS = {
+        'Damage Dealer': ['Damage', 'Shield'], 'Tank': ['Health', 'Shield'], 'Marksman': ['Damage', 'Shield'],
+        'Artillery': ['Damage', 'Shield'], 'Assassin': ['Speed', 'Damage'], 'Support': ['Shield', 'Gadget Cooldown'],
+        'Controller': ['Shield', 'Vision']
+    };
+    const $ = id => document.getElementById(id);
+    const name = $('calc-name');
+    let brawler, mine;
+
+    const all = () => {
+        const map = new Map(Object.values(CATALOG).map(b => [b.name.toUpperCase(), b]));
+        (appState.currentProfile?.brawlers || []).forEach(b => { if (!map.has(b.name.toUpperCase())) map.set(b.name.toUpperCase(), b); });
+        return map;
+    };
+    const fill = () => $('calc-list').replaceChildren(...[...all().values()].map(b => new Option(b.name)));
+
+    function item(group, label, cost, level, owned, note) {
+        const row = document.createElement('label'), box = document.createElement('input'), text = document.createElement('span');
+        row.className = 'item'; box.type = 'checkbox';
+        Object.assign(box.dataset, { group, label, cost, level, owned: owned ? 1 : '' });
+        box.checked = owned;
+        text.textContent = `${label} · ${owned ? 'owned' : cost.toLocaleString() + ' coins, needs level ' + level}`;
+        if (note) { const small = document.createElement('small'); small.textContent = note; text.append(small); }
+        row.append(box, text);
+        return row;
+    }
+
+    function pick() {
+        const found = all().get(name.value.trim().toUpperCase());
+        $('calc-body').hidden = !found;
+        if (!found) return;
+        const info = CATALOG[found.id] || {};
+        brawler = { ...found, ...info };
+        mine = appState.currentProfile?.brawlers.find(b => b.id === found.id);
+        $('calc-from').value = mine?.power || 1;
+        $('calc-to').value = 11;
+        const has = (list, a) => (list || []).some(o => o.id === a.id);
+        const owns = g => (mine?.gears || []).some(o => o.name.toUpperCase().replace('CHARGE', 'COOLDOWN') === g.toUpperCase());
+        const group = (title, rows) => {
+            const set = document.createElement('fieldset'), legend = document.createElement('legend');
+            legend.textContent = title; set.append(legend, ...rows);
+            return set;
+        };
+        $('calc-items').replaceChildren(
+            group('Gadgets', (info.gadgets || []).map(a => item('gadget', a.name, 1000, 7, has(mine?.gadgets, a), a.description))),
+            group('Star Powers', (info.starPowers || []).map(a => item('star', a.name, 2000, 9, has(mine?.starPowers, a), a.description))),
+            group('Gears (slots open at level 8 and 10)', GEAR_NAMES.map(g => item('gear', g, 1000, 8, owns(g)))),
+            group('Hypercharge', [item('hyper', 'Hypercharge', 5000, 11, !!mine?.hyperCharges?.length, 'Skip this if the brawler has none yet.')]));
+        const gears = ROLE_GEARS[brawler.class?.name];
+        $('calc-tip').textContent = `Suggested order: level 11, one gadget, one star power, two gears, then Hypercharge.${gears ? ` For a ${brawler.class.name}, start with ${gears.join(' and ')} gears.` : ''} This is a rule of thumb, not live meta data, so read the descriptions and choose the gadget and star power that suit how you play.`;
+        total();
+    }
+
+    function total() {
+        const from = +$('calc-from').value, to = Math.max(from, +$('calc-to').value);
+        $('calc-to').value = to;
+        const sum = list => list.slice(from - 1, to - 1).reduce((a, b) => a + b, 0);
+        let items = 0, gears = 0;
+        $('calc-items').querySelectorAll('input').forEach(box => {
+            const d = box.dataset;
+            box.disabled = !!d.owned || to < +d.level;
+            if (box.disabled && !d.owned) box.checked = false;
+            if (box.checked && !d.owned) items += +d.cost;
+            if (box.checked && d.group === 'gear') gears++;
+        });
+        const slots = to >= 10 ? 2 : to >= 8 ? 1 : 0;
+        $('calc-total').innerHTML = `<b>${(sum(COINS) + items).toLocaleString()} coins</b><span>${sum(POINTS).toLocaleString()} Power Points</span>
+            <span>Levels ${sum(COINS).toLocaleString()} + items ${items.toLocaleString()}</span>
+            ${gears > slots ? `<span>Only ${slots} gear${slots === 1 ? '' : 's'} can be equipped at level ${to}.</span>` : ''}`;
+    }
+
+    for (const id of ['calc-from', 'calc-to']) for (let i = 1; i <= 11; i++) $(id).add(new Option(i, i));
+    name.addEventListener('focus', fill);
+    name.addEventListener('input', pick);
+    $('calc-body').addEventListener('change', total);
+    $('calc-suggest').onclick = () => {
+        $('calc-to').value = 11; total();
+        const gears = ROLE_GEARS[brawler.class?.name] || ['Damage', 'Shield'];
+        $('calc-items').querySelectorAll('input').forEach(box => {
+            const d = box.dataset;
+            if (d.owned) return;
+            box.checked = d.group === 'gear' ? gears.includes(d.label) : d.group === 'hyper';
+        });
+        // keep an owned gadget or star power, otherwise tick the first one as a starting point
+        ['gadget', 'star'].forEach(g => {
+            const boxes = [...$('calc-items').querySelectorAll(`input[data-group="${g}"]`)];
+            if (boxes.length && !boxes.some(b => b.checked)) boxes[0].checked = true;
+        });
+        total();
+    };
+    const render = renderProfileDashboard;
+    renderProfileDashboard = function () { render(); fill(); if (name.value) pick(); };
 })();
 </script>
 <script src="/consent.js"></script>
