@@ -288,16 +288,44 @@ html body [aria-invalid="true"]:not(#_):not(#__){border-color:#e0342b!important}
 #calc h2{font-size:1.5rem}
 #calc p,#calc small{color:var(--mute);margin:8px 0}
 #calc small{display:block;font-size:.8rem}
-#calc label{display:block;font-weight:600;margin-top:12px}
-#calc input:not([type=checkbox]),#calc select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px}
-#calc .row{display:flex;gap:12px}
-#calc .row label{flex:1}
+#mobile-cta.away{display:none!important}
+#calc [hidden]{display:none!important}
+#calc-name{width:100%;min-height:48px;padding:0 20px;border:0;border-radius:980px;background:var(--card);color:var(--text);font-size:16px}
+#calc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));align-content:start;gap:8px;max-height:360px;overflow-y:auto;margin-top:12px;padding:12px;border-radius:18px;background:var(--card);color:var(--mute)}
+#calc-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:8px 2px;border-radius:12px;color:var(--text);font-size:.75rem;line-height:1.2;overflow-wrap:anywhere}
+#calc-grid button:hover{background:var(--fill)}
+#calc-grid img{width:56px;height:56px;border-radius:14px;background:var(--fill);object-fit:cover}
+#calc-hero{display:flex;align-items:center;gap:16px;margin-top:16px}
+#calc-face{width:72px;height:72px;border-radius:18px;background:var(--card);object-fit:cover}
+#calc-hero div{flex:1;min-width:0}
+#calc-hero strong{display:block;font-size:1.5rem;letter-spacing:-.02em}
+#calc-change{min-height:44px;color:var(--link)}
+#calc .card{background:var(--card);border-radius:18px;padding:8px 16px 16px;margin-top:16px}
+#calc .line{display:flex;justify-content:space-between;align-items:center;min-height:48px;font-weight:600}
+#calc .stepper{display:flex;align-items:center;gap:12px}
+#calc .stepper button{width:40px;height:40px;border-radius:50%;background:var(--fill);font-size:1.25rem}
+#calc .stepper output{min-width:24px;text-align:center}
+#calc-track{display:grid;grid-template-columns:repeat(11,1fr);background:var(--fill);border-radius:980px;padding:2px}
+#calc-track button{min-width:0;min-height:40px;border-radius:980px;font-size:.85rem}
+#calc-track .have{color:var(--mute)}
+#calc-track .buy{background:color-mix(in srgb,#0071e3 18%,transparent)}
+#calc-track [aria-pressed=true]{background:#0071e3;color:#fff}
 #calc fieldset{border:0;margin:20px 0 0;padding:0}
 #calc legend{font-weight:700}
-#calc .item{display:flex;gap:12px;align-items:flex-start;font-weight:400;padding:4px 0}
-#calc .item input{width:20px;height:20px;min-height:0;margin-top:2px;flex:none}
+#calc fieldset .item{display:flex;align-items:center;gap:12px;margin-top:8px;min-height:52px;padding:12px 16px;border-radius:14px;background:var(--card);border:2px solid transparent;font-weight:600;cursor:pointer}
+#calc .item span{flex:1;min-width:0}
+#calc .calc-icon{width:32px;height:32px;object-fit:contain;flex:none}
+#calc .item small{font-weight:400}
+#calc .item input{appearance:none;order:2;flex:none;width:24px;height:24px;min-height:0;margin:0;border-radius:50%;border:2px solid var(--line);display:grid;place-content:center}
+#calc .item input:checked{background:#0071e3;border-color:#0071e3}
+#calc .item input:checked::after{content:"✓";color:#fff;font-size:14px}
+#calc .item:has(input:checked){border-color:#0071e3}
+#calc .item:has(input:disabled){opacity:.55;cursor:default}
+#calc .item:focus-within{outline:2px solid var(--link)}
+#calc fieldset:nth-of-type(3){display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+#calc fieldset:nth-of-type(3) legend{grid-column:1/-1}
 #calc-suggest{margin-top:20px;min-height:48px;padding:0 24px;border-radius:980px;background:#0071e3;color:#fff;font-weight:600}
-#calc-total{background:var(--card);border-radius:18px;padding:20px;margin:12px 0}
+#calc-total{position:sticky;bottom:8px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 20px;margin:12px 0}
 #calc-total b{display:block;font-size:2rem}
 #calc-total span{display:block;color:var(--mute)}
 </style>
@@ -544,10 +572,19 @@ html body [aria-invalid="true"]:not(#_):not(#__){border-color:#e0342b!important}
     </main>
 <div id="calc">
 <h2>Upgrade calculator</h2>
-<p>Pick a brawler, a target level and the items you want.</p>
-<label>Brawler<input id="calc-name" list="calc-list" placeholder="Search, e.g. Shelly" autocomplete="off"></label><datalist id="calc-list"></datalist>
+<p>Tap a brawler to see what your build will cost.</p>
+<div id="calc-picker">
+  <input id="calc-name" type="search" aria-label="Search brawlers" placeholder="Search brawlers" autocomplete="off">
+  <div id="calc-grid"></div>
+</div>
 <div id="calc-body" hidden>
-  <div class="row"><label>Current level<select id="calc-from"></select></label><label>Target level<select id="calc-to"></select></label></div>
+  <div id="calc-hero"><img id="calc-face" alt=""><div><strong id="calc-title"></strong><small id="calc-role"></small></div><button type="button" id="calc-change">Change</button></div>
+  <div class="card">
+    <div class="line"><span>Current level</span><span class="stepper"><button type="button" data-step="-1" aria-label="Lower current level">−</button><output id="calc-now"></output><button type="button" data-step="1" aria-label="Raise current level">+</button></span></div>
+    <div class="line"><span>Upgrade to</span></div>
+    <div id="calc-track" role="group" aria-label="Target level"></div>
+    <select id="calc-from" hidden></select><select id="calc-to" hidden></select>
+  </div>
   <div id="calc-items"></div>
   <button type="button" id="calc-suggest">Use suggested build</button>
   <p id="calc-tip"></p>
@@ -2007,28 +2044,65 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
         (appState.currentProfile?.brawlers || []).forEach(b => { if (!map.has(b.name.toUpperCase())) map.set(b.name.toUpperCase(), b); });
         return map;
     };
-    const fill = () => $('calc-list').replaceChildren(...[...all().values()].map(b => new Option(b.name)));
+    const face = (img, b) => {
+        img.src = `https://cdn.brawlify.com/brawlers/borderless/${Number(b.id)}.png`;
+        img.onerror = () => img.style.visibility = 'hidden';
+        img.style.visibility = '';
+    };
+    function fill() {
+        const query = name.value.trim().toUpperCase();
+        const list = [...all().values()].filter(b => b.name.toUpperCase().includes(query)).sort((a, b) => a.name.localeCompare(b.name));
+        $('calc-grid').replaceChildren(...list.map(b => {
+            const tile = document.createElement('button'), img = document.createElement('img'), label = document.createElement('span');
+            tile.type = 'button'; img.alt = ''; img.loading = 'lazy'; face(img, b);
+            label.textContent = b.name.toLowerCase().replace(/(^|[\s\-.&])\w/g, c => c.toUpperCase());
+            tile.append(img, label);
+            tile.onclick = () => { pick(b); $('calc-change').focus({ preventScroll: true }); $('calc').scrollIntoView(); };
+            return tile;
+        }));
+        if (!list.length) $('calc-grid').textContent = query ? 'No brawler has that name.' : 'Brawlers haven\'t loaded. Check your connection and reload.';
+    }
+    function level(from, to) {
+        from = Math.min(11, Math.max(1, from)); to = Math.max(from, to);
+        $('calc-from').value = from; $('calc-to').value = to;
+        total();
+    }
 
-    function item(group, label, cost, level, owned, note) {
+    function item(group, label, cost, level, owned, note, src) {
         const row = document.createElement('label'), box = document.createElement('input'), text = document.createElement('span');
         row.className = 'item'; box.type = 'checkbox';
         Object.assign(box.dataset, { group, label, cost, level, owned: owned ? 1 : '' });
         box.checked = owned;
-        text.textContent = `${label} · ${owned ? 'owned' : cost.toLocaleString() + ' coins, needs level ' + level}`;
+        text.textContent = label;
+        const price = document.createElement('small');
+        price.textContent = owned ? 'Owned' : `${cost.toLocaleString()} coins, level ${level}`;
+        text.append(price);
         if (note) { const small = document.createElement('small'); small.textContent = note; text.append(small); }
-        row.append(box, text);
+        row.append(box);
+        if (src) {
+            const icon = document.createElement('img');
+            icon.className = 'calc-icon'; icon.alt = ''; icon.src = src; icon.onerror = () => icon.remove();
+            row.append(icon);
+        }
+        row.append(text);
         return row;
     }
 
-    function pick() {
-        const found = all().get(name.value.trim().toUpperCase());
-        $('calc-body').hidden = !found;
-        if (!found) return;
+    const icon = (folder, id) => id && `https://cdn.brawlify.com/${folder}/regular/${Number(id)}.png`;
+    // gear ids are read from the loaded profile, so an icon is never guessed
+    const gearId = gear => (appState.currentProfile?.brawlers || []).flatMap(b => b.gears || [])
+        .find(o => o.name.toUpperCase().replace('CHARGE', 'COOLDOWN') === gear.toUpperCase())?.id;
+
+    function pick(found) {
+        $('calc-body').hidden = false; $('calc-picker').hidden = true;
         const info = CATALOG[found.id] || {};
         brawler = { ...found, ...info };
         mine = appState.currentProfile?.brawlers.find(b => b.id === found.id);
         $('calc-from').value = mine?.power || 1;
         $('calc-to').value = 11;
+        face($('calc-face'), found);
+        $('calc-title').textContent = found.name.toLowerCase().replace(/(^|[\s\-.&])\w/g, c => c.toUpperCase());
+        $('calc-role').textContent = [info.rarity?.name, info.class?.name].filter(v => v && v !== 'Unknown').join(', ');
         const has = (list, a) => (list || []).some(o => o.id === a.id);
         const owns = g => (mine?.gears || []).some(o => o.name.toUpperCase().replace('CHARGE', 'COOLDOWN') === g.toUpperCase());
         const group = (title, rows) => {
@@ -2037,10 +2111,10 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
             return set;
         };
         $('calc-items').replaceChildren(
-            group('Gadgets', (info.gadgets || []).map(a => item('gadget', a.name, 1000, 7, has(mine?.gadgets, a), a.description))),
-            group('Star Powers', (info.starPowers || []).map(a => item('star', a.name, 2000, 9, has(mine?.starPowers, a), a.description))),
-            group('Gears (slots open at level 8 and 10)', GEAR_NAMES.map(g => item('gear', g, 1000, 8, owns(g)))),
-            group('Hypercharge', [item('hyper', 'Hypercharge', 5000, 11, !!mine?.hyperCharges?.length, 'Skip this if the brawler has none yet.')]));
+            group('Gadgets', (info.gadgets || []).map(a => item('gadget', a.name, 1000, 7, has(mine?.gadgets, a), a.description, icon('gadgets', a.id)))),
+            group('Star Powers', (info.starPowers || []).map(a => item('star', a.name, 2000, 9, has(mine?.starPowers, a), a.description, icon('star-powers', a.id)))),
+            group('Gears (slots open at level 8 and 10)', GEAR_NAMES.map(g => item('gear', g, 1000, 8, owns(g), '', icon('gears', gearId(g))))),
+            group('Hypercharge', [item('hyper', 'Hypercharge', 5000, 11, !!mine?.hyperCharges?.length, 'Skip this if the brawler has none yet.', mine?.hyperCharges?.[0] && `https://cdn.bsinfox.com/hypercharges/${Number(mine.hyperCharges[0].id)}.png`)]));
         const gears = ROLE_GEARS[brawler.class?.name];
         $('calc-tip').textContent = `Suggested order: level 11, one gadget, one star power, two gears, then Hypercharge.${gears ? ` For a ${brawler.class.name}, start with ${gears.join(' and ')} gears.` : ''} This is a rule of thumb, not live meta data, so read the descriptions and choose the gadget and star power that suit how you play.`;
         total();
@@ -2058,15 +2132,33 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
             if (box.checked && !d.owned) items += +d.cost;
             if (box.checked && d.group === 'gear') gears++;
         });
+        $('calc-now').textContent = from;
+        [...$('calc-track').children].forEach((dot, i) => {
+            dot.disabled = i + 1 < from;
+            dot.className = i + 1 <= from ? 'have' : i + 1 <= to ? 'buy' : '';
+            dot.setAttribute('aria-pressed', i + 1 === to);
+        });
         const slots = to >= 10 ? 2 : to >= 8 ? 1 : 0;
         $('calc-total').innerHTML = `<b>${(sum(COINS) + items).toLocaleString()} coins</b><span>${sum(POINTS).toLocaleString()} Power Points</span>
             <span>Levels ${sum(COINS).toLocaleString()} + items ${items.toLocaleString()}</span>
             ${gears > slots ? `<span>Only ${slots} gear${slots === 1 ? '' : 's'} can be equipped at level ${to}.</span>` : ''}`;
     }
 
-    for (const id of ['calc-from', 'calc-to']) for (let i = 1; i <= 11; i++) $(id).add(new Option(i, i));
-    name.addEventListener('focus', fill);
-    name.addEventListener('input', pick);
+    for (let i = 1; i <= 11; i++) {
+        $('calc-from').add(new Option(i, i)); $('calc-to').add(new Option(i, i));
+        const dot = document.createElement('button');
+        dot.type = 'button'; dot.textContent = i; dot.onclick = () => level(+$('calc-from').value, i);
+        $('calc-track').append(dot);
+    }
+    name.addEventListener('input', fill);
+    $('calc-body').querySelectorAll('[data-step]').forEach(b => b.onclick = () => level(+$('calc-from').value + +b.dataset.step, +$('calc-to').value));
+    $('calc-change').onclick = () => { $('calc-body').hidden = true; $('calc-picker').hidden = false; name.value = ''; fill(); };
+    fill();
+    // the game list arrives after the page does
+    const wait = setInterval(() => { if (Object.keys(CATALOG).length) { clearInterval(wait); fill(); } }, 300);
+    setTimeout(() => clearInterval(wait), 15000);
+    // the calculator has its own total, so the floating search button steps aside
+    new IntersectionObserver(([e]) => document.getElementById('mobile-cta').classList.toggle('away', e.isIntersecting)).observe($('calc'));
     $('calc-body').addEventListener('change', total);
     $('calc-suggest').onclick = () => {
         $('calc-to').value = 11; total();
@@ -2084,7 +2176,10 @@ fetch('https://api.brawlapi.com/v1/brawlers').then(r => r.json()).then(d => {
         total();
     };
     const render = renderProfileDashboard;
-    renderProfileDashboard = function () { render(); fill(); if (name.value) pick(); };
+    renderProfileDashboard = function () { render(); fill();
+        const open = !$('calc-body').hidden && all().get($('calc-title').textContent.toUpperCase());
+        if (open) pick(open);
+    };
 })();
 </script>
 <script src="/consent.js"></script>
